@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="ModifyTXD - ดึงสีและเพิ่มสีใน TXD ของ GTA San Andreas บนเบราว์เซอร์">
+<title>ModifyTXD</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600&display=swap">
+<style>
+[hidden] { display: none !important; }
+img { max-width: 100%; }
+html { background: var(--bg); }
+/* Layout: sticky header, swatch-card grid of textures, fixed action bar at the bottom (thumb reach on phones).
+   Mark: four paint-chip stripes. The textures' own colours are the only colourful thing on the page. */
+:root {
+  --bg: #0d0f13; --surface: #151922; --surface2: #1d222d; --line: #2a303c; --fg: #eef1f6; --dim: #8e97a8;
+  --accent: #5b8def; --accent-fg: #ffffff; --danger: #ff6b6b; --ok: #4cd08a; --shadow: rgba(0,0,0,.45);
+  --chk1: #232834; --chk2: #1a1e27;
+  --font: "Prompt", "Noto Sans Thai", system-ui, -apple-system, sans-serif;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) {
+  --bg: #f3f4f7; --surface: #ffffff; --surface2: #eceef3; --line: #dcdfe7; --fg: #12151c; --dim: #626b7b;
+  --accent: #2f6bff; --danger: #d6343c; --ok: #12875a; --shadow: rgba(20,30,60,.18); --chk1: #e4e7ee; --chk2: #f6f7fa; color-scheme: light; } }
+:root[data-theme="dark"] {
+  --bg: #0d0f13; --surface: #151922; --surface2: #1d222d; --line: #2a303c; --fg: #eef1f6; --dim: #8e97a8;
+  --accent: #5b8def; --accent-fg: #ffffff; --danger: #ff6b6b; --ok: #4cd08a; --shadow: rgba(0,0,0,.45); --chk1: #232834; --chk2: #1a1e27; color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --bg: #f3f4f7; --surface: #ffffff; --surface2: #eceef3; --line: #dcdfe7; --fg: #12151c; --dim: #626b7b;
+  --accent: #2f6bff; --accent-fg: #ffffff; --danger: #d6343c; --ok: #12875a; --shadow: rgba(20,30,60,.18); --chk1: #e4e7ee; --chk2: #f6f7fa; color-scheme: light;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body { background: var(--bg); color: var(--fg); font: 400 15px/1.45 var(--font); margin: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 calc(96px + env(safe-area-inset-bottom, 0px)); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); background: var(--bg); z-index: 30; }
+button, input, select { font: inherit; color: inherit; }
+.wrap { max-width: 1100px; margin: 0 auto; min-width: 0; }
+header { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--bg); display: flex; align-items: center; gap: 12px; padding: 14px 0 12px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1 1 auto; }
+.mark { width: 36px; height: 36px; border-radius: 10px; overflow: hidden; display: grid; grid-template-columns: repeat(4, 1fr); flex: none; box-shadow: 0 0 0 1px var(--line); }
+.mark i:nth-child(1) { background: #f4c20d; } .mark i:nth-child(2) { background: #e5484d; } .mark i:nth-child(3) { background: #3e63dd; } .mark i:nth-child(4) { background: #30a46c; }
+.brand h1 { font-size: 20px; font-weight: 600; margin: 0; letter-spacing: .2px; line-height: 1.1; }
+.brand small { display: block; color: var(--dim); font-size: 12px; font-weight: 300; }
+.tools { display: flex; gap: 8px; align-items: center; }
+.ib { width: 40px; height: 40px; display: grid; place-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; cursor: pointer; }
+.ib:hover:not(:disabled) { background: var(--surface2); } .ib:disabled { opacity: .4; cursor: default; }
+.ib svg, .btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 18px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; font-weight: 500; white-space: nowrap; }
+.btn:hover:not(:disabled) { background: var(--surface2); } .btn:disabled { opacity: .4; cursor: default; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); } .btn.primary:hover:not(:disabled) { filter: brightness(1.08); background: var(--accent); }
+.btn.danger { color: var(--danger); }
+#filechip { display: flex; align-items: center; gap: 8px; margin: 14px 0 4px; flex-wrap: wrap; }
+#filechip .nm { font-weight: 500; overflow-wrap: anywhere; } #filechip .meta { color: var(--dim); font-size: 13px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); display: inline-block; } .dot.dirty { background: #f4c20d; }
+.bar2 { display: flex; align-items: center; gap: 10px; margin: 6px 0 14px; color: var(--dim); font-size: 13px; flex-wrap: wrap; }
+.link { background: none; border: 0; color: var(--accent); cursor: pointer; padding: 6px 2px; font-weight: 500; }
+#grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; position: relative; min-width: 0; transition: border-color .15s, box-shadow .15s; }
+.card.sel { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.thumb { display: block; width: 100%; aspect-ratio: 1; border: 0; padding: 0; cursor: pointer; position: relative;
+  background: repeating-conic-gradient(var(--chk1) 0 25%, var(--chk2) 0 50%) 0 0 / 16px 16px; }
+.thumb canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+.tick { position: absolute; top: 8px; left: 8px; width: 28px; height: 28px; border-radius: 9px; background: color-mix(in srgb, var(--bg) 70%, transparent); border: 1.5px solid var(--dim); display: grid; place-items: center; cursor: pointer; padding: 0; z-index: 2; backdrop-filter: blur(6px); }
+.card.sel .tick { background: var(--accent); border-color: var(--accent); }
+.tick svg { width: 16px; height: 16px; stroke: #fff; fill: none; stroke-width: 3; opacity: 0; } .card.sel .tick svg { opacity: 1; }
+.cap { padding: 10px 12px 12px; display: grid; gap: 2px; }
+.cap .n { font-weight: 500; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cap .i { color: var(--dim); font-size: 12px; display: flex; align-items: center; gap: 6px; }
+.sw { width: 12px; height: 12px; border-radius: 4px; box-shadow: 0 0 0 1px var(--line); flex: none; }
+#empty { border: 1.5px dashed var(--line); border-radius: 24px; padding: 48px 20px; text-align: center; display: grid; gap: 14px; justify-items: center; margin-top: 24px; }
+#empty .mark { width: 72px; height: 72px; border-radius: 20px; } #empty h2 { margin: 0; font-size: 22px; font-weight: 600; } #empty p { margin: 0; color: var(--dim); max-width: 36ch; }
+#empty .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.actbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; padding: 10px max(16px, env(safe-area-inset-left, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)); background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(14px); border-top: 1px solid var(--line); }
+.actbar .in { max-width: 1100px; margin: 0 auto; display: flex; gap: 8px; align-items: center; }
+.actbar .btn { flex: 1 1 0; min-width: 0; padding: 0 10px; } .actbar .btn span { overflow: hidden; text-overflow: ellipsis; }
+.actbar .sq { flex: none; width: 44px; padding: 0; }
+.sheetbg { position: fixed; inset: 0; z-index: 60; background: rgba(5,7,12,.6); display: grid; place-items: end center; padding: 0; backdrop-filter: blur(3px); }
+.sheet { background: var(--surface); width: min(560px, 100%); max-height: 92%; overflow: auto; border-radius: 22px 22px 0 0; border: 1px solid var(--line); border-bottom: 0; box-shadow: 0 -10px 40px var(--shadow); display: flex; flex-direction: column; }
+.sheet.big { width: min(760px, 100%); }
+@media (min-width: 700px) { .sheetbg { place-items: center; padding: 20px; } .sheet { border-radius: 22px; border-bottom: 1px solid var(--line); max-height: 90%; } }
+.sh-h { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px 8px; gap: 12px; }
+.sh-h h2 { margin: 0; font-size: 18px; font-weight: 600; overflow-wrap: anywhere; }
+.sh-b { padding: 8px 20px 12px; display: grid; gap: 14px; min-width: 0; }
+.sh-f { padding: 8px 20px calc(18px + env(safe-area-inset-bottom, 0px)); display: flex; gap: 10px; flex-wrap: wrap; } .sh-f .btn { flex: 1 1 140px; }
+.field { display: grid; gap: 6px; } .field > label, .lbl { font-size: 13px; color: var(--dim); }
+input[type=text] { height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface2); padding: 0 14px; width: 100%; min-width: 0; }
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--surface2); border-radius: 12px; padding: 3px; gap: 3px; border: 1px solid var(--line); }
+.seg button { height: 38px; border: 0; background: transparent; border-radius: 9px; cursor: pointer; font-size: 14px; color: var(--dim); font-weight: 500; padding: 0 6px; }
+.seg button.on { background: var(--accent); color: var(--accent-fg); }
+.switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 0; cursor: pointer; }
+.switch input { appearance: none; -webkit-appearance: none; width: 48px; height: 28px; border-radius: 14px; background: var(--line); position: relative; cursor: pointer; transition: background .15s; flex: none; margin: 0; }
+.switch input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.switch input:checked { background: var(--accent); } .switch input:checked::after { transform: translateX(20px); }
+.note { color: var(--dim); font-size: 13px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; max-height: 104px; overflow: auto; }
+.chips span { background: var(--surface2); border: 1px solid var(--line); border-radius: 8px; padding: 2px 8px; font-size: 12.5px; }
+.view { background: repeating-conic-gradient(var(--chk1) 0 25%, var(--chk2) 0 50%) 0 0 / 20px 20px; border-radius: 14px; display: grid; place-items: center; min-height: 200px; max-height: 52vh; overflow: auto; }
+.view canvas { image-rendering: pixelated; max-width: 100%; max-height: 52vh; }
+.kv { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px 16px; } .kv div { min-width: 0; } .kv b { display: block; font-weight: 500; overflow-wrap: anywhere; } .kv span { color: var(--dim); font-size: 12px; }
+.prog { height: 6px; border-radius: 3px; background: var(--surface2); overflow: hidden; } .prog i { display: block; height: 100%; background: var(--accent); width: 0; transition: width .1s; }
+#toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(96px + env(safe-area-inset-bottom, 0px)); background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 12px; z-index: 90; max-width: calc(100vw - 32px); font-weight: 500; box-shadow: 0 6px 24px var(--shadow); }
+#drop { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; background: color-mix(in srgb, var(--bg) 80%, transparent); border: 3px dashed var(--accent); font-size: 22px; font-weight: 500; pointer-events: none; }
+@media (max-width: 480px) { #grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .actbar .btn { font-size: 14px; gap: 6px; } .tools .hide-s { display: none; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><div class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div><h1>ModifyTXD</h1><small>ดึงสี · เพิ่มสี GTA San Andreas</small></div></div>
+    <div class="tools" id="tools"></div>
+  </header>
+  <main id="main"></main>
+</div>
+<div class="actbar" id="actbar" hidden></div>
+<input type="file" id="fileTxd" hidden>
+<input type="file" id="fileImg" accept="image/*" multiple hidden>
+<script src="rw.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
